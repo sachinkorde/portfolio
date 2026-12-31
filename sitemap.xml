@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.sachinkorde.online/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -65,13 +65,13 @@
   </url>
   <url>
     <loc>https://www.sachinkorde.online/games/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.sachinkorde.online/games/block-puzzle.html</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -89,7 +89,7 @@
   </url>
   <url>
     <loc>https://www.sachinkorde.online/games/sweet-swirl-saga.html</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -107,7 +107,7 @@
   </url>
   <url>
     <loc>https://www.sachinkorde.online/games/screw-puzzle.html</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -122,6 +122,24 @@
     <image:image>
       <image:loc>https://www.sachinkorde.online/assets/games/screw-puzzle-shot3.webp</image:loc>
     </image:image>
+  </url>
+  <url>
+    <loc>https://www.sachinkorde.online/games/how-to-solve-screw-puzzle-levels.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.sachinkorde.online/games/block-puzzle-high-score-tips.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.sachinkorde.online/games/match-3-tips-special-candies.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.sachinkorde.online/blog/game-developer-pune.html</loc>
