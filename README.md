@@ -35,3 +35,8 @@ node tools/build-blog.js
 ```
 
 This regenerates every `blog/*.html` page, `blog/index.html`, `sitemap.xml` and the case-study cards on the homepage. Then commit and push.
+
+## Game pages and guides
+Game pages come from `games/_games.js` and player guides from `games/_guides.js`. After editing either, update `GAMES_DATE` in `tools/build-blog.js` and run the same build command. Share images (`assets/games/*-og.jpg`) are made with `python3 tools/build-og.py` (needs Playwright).
+
+`app-ads.txt` in the root lets AdMob verify the games. Don't delete it.

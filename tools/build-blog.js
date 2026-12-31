@@ -11,6 +11,7 @@ const ROOT = path.join(__dirname, "..");
 const SITE = "https://www.sachinkorde.online/";
 const BLOG = SITE + "blog/";
 const DATE = "2026-11-15";
+const GAMES_DATE = "2026-12-31"; // update when games/_games.js or games/_guides.js changes
 const AUTHOR = { name: "Sachin Korde", url: SITE, linkedin: "https://www.linkedin.com/in/sachinkorde/" };
 const posts = require(path.join(ROOT, "blog", "_posts.js"));
 
@@ -278,10 +279,10 @@ const imgTag = (im) => `\n    <image:image>\n      <image:loc>${esc(im.src)}</im
 const seenImg = new Set();
 const homeImgs = [{ src: SITE + "og-image.png" }, ...projects.map(projImg).filter(Boolean)].filter((im) => !seenImg.has(im.src) && seenImg.add(im.src));
 // ---------- Game landing pages ----------
-const gamesOut = require("./build-games.js")({ ROOT, SITE, DATE, esc, inline, plain, head, nav, footer, personRef });
+const gamesOut = require("./build-games.js")({ ROOT, SITE, DATE, GAMES_DATE, esc, inline, plain, renderBody, head, nav, footer, personRef });
 
 const urls = [
-  { loc: SITE, pr: "1.0", imgs: homeImgs },
+  { loc: SITE, pr: "1.0", imgs: homeImgs, date: GAMES_DATE },
   { loc: BLOG, pr: "0.9", imgs: [] },
   ...gamesOut.urls,
   ...posts.map((p) => ({ loc: BLOG + p.slug + ".html", pr: "0.8", imgs: [imgOf(p)] })),
@@ -289,7 +290,7 @@ const urls = [
 ];
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${urls.map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${DATE}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${u.pr}</priority>${u.imgs.map(imgTag).join("")}\n  </url>`).join("\n")}
+${urls.map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.date || DATE}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${u.pr}</priority>${u.imgs.map(imgTag).join("")}\n  </url>`).join("\n")}
 </urlset>
 `);
 
@@ -340,4 +341,4 @@ swap("<!-- PROJECTS-LD:START -->", "<!-- PROJECTS-LD:END -->", `\n  <script type
 swap("<!-- PROJECTS-NOSCRIPT:START -->", "<!-- PROJECTS-NOSCRIPT:END -->", `\n        ${noscript}\n        `);
 fs.writeFileSync(indexPath, home);
 
-console.log(`Built ${posts.length} posts + ${gamesOut.games.length} game pages + blog index + sitemap (${urls.length} URLs).`);
+console.log(`Built ${posts.length} posts + ${gamesOut.games.length} game pages + ${gamesOut.guides.length} guides + blog index + sitemap (${urls.length} URLs).`);

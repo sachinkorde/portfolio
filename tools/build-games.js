@@ -1,16 +1,28 @@
-// Builds /games/<slug>.html landing pages and /games/index.html from games/_games.js.
+// Builds /games/<slug>.html landing pages and /games/index.html and guide pages from games/_games.js and games/_guides.js.
 // Called by tools/build-blog.js (which provides the shared HTML helpers).
 const fs = require("fs");
 const path = require("path");
 
-module.exports = function buildGames({ ROOT, SITE, DATE, esc, inline, plain, head, nav, footer, personRef }) {
+module.exports = function buildGames({ ROOT, SITE, DATE, GAMES_DATE, esc, inline, plain, renderBody, head, nav, footer, personRef }) {
   const games = require(path.join(ROOT, "games", "_games.js"));
+  const guides = require(path.join(ROOT, "games", "_guides.js"));
+  const og = (slug) => `${SITE}assets/games/${slug}-og.jpg`; // 1200x630 share image, see tools/build-og.py
   const GAMES = SITE + "games/";
   const navG = nav.replace('<a href="./">Blog</a>', '<a href="../blog/">Blog</a>').replace('<a href="../#arcade">Arcade</a>', '<a href="./">Games</a>');
+  const gameFooter = footer.replace("</p>\n    </div>\n  </footer>", ` · <a href="${SITE}privacy-policy.html">Privacy Policy</a></p>\n    </div>\n  </footer>`);
   const playUrl = (g, src) => `${g.play}&referrer=utm_source%3Dsachinkorde.online%26utm_medium%3D${src}%26utm_campaign%3D${g.slug}`;
   const img = (g, n) => `../assets/games/${g.slug}-${n}.webp`;
   const abs = (g, n) => `${SITE}assets/games/${g.slug}-${n}.webp`;
   const playBtn = (g, src, cls = "") => `<a class="g-play ${cls}" href="${playUrl(g, src)}" rel="noopener" aria-label="Get ${esc(g.name)} on Google Play"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="currentColor" d="M3.6 2.3 13.4 12l-9.8 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Zm11.2 11.1 2.4 2.4-11 6.3 8.6-8.7Zm4.2-2.6c.6.3.9.8.9 1.2s-.3.9-.9 1.2l-2.6 1.5-2.6-2.7 2.6-2.6 2.6 1.4ZM6.2 1.9l11 6.3-2.4 2.4-8.6-8.7Z"/></svg><span><small>GET IT ON</small>Google Play</span></a>`;
+
+  const gameOf = (guide) => games.find((x) => x.slug === guide.game);
+  const guideCards = (list, title) => list.length ? `<section class="b-related">
+      <h2>${esc(title)}</h2>
+      <div class="g-more">${list.map((x) => `
+        <a class="g-mcard" href="${x.slug}.html"><img src="${img(gameOf(x), "icon")}" alt="${esc(gameOf(x).name)} game icon" width="72" height="72" loading="lazy" /><span><strong>${esc(x.title)}</strong><small>${esc(gameOf(x).name)} guide</small></span></a>`).join("")}
+      </div>
+    </section>
+` : "";
 
   const urls = [];
   games.forEach((g, i) => {
@@ -52,7 +64,7 @@ module.exports = function buildGames({ ROOT, SITE, DATE, esc, inline, plain, hea
       ],
     };
     const html = `${head({
-      title: g.seoTitle, description: g.description, keywords: g.keywords.join(", "), url, image: abs(g, "icon"), type: "website", jsonld,
+      title: g.seoTitle, description: g.description, keywords: g.keywords.join(", "), url, image: og(g.slug), type: "website", jsonld,
       extra: `\n  <link rel="preload" as="image" href="${img(g, "icon")}" fetchpriority="high" />\n  <meta name="google-play-app" content="app-id=${g.packageId}" />`,
     })}
 <body>${navG}
@@ -105,6 +117,7 @@ module.exports = function buildGames({ ROOT, SITE, DATE, esc, inline, plain, hea
       <div class="b-faq">${g.faq.map(([q, a]) => `<details><summary><h3>${inline(q)}</h3></summary><p>${inline(a)}</p></details>`).join("")}</div>
     </div>
 
+    ${guideCards(guides.filter((x) => x.game === g.slug), "Player guide")}
     <section class="b-related">
       <h2>More games from ${esc(g.studio)}</h2>
       <div class="g-more">${others.map((o) => `
@@ -112,12 +125,54 @@ module.exports = function buildGames({ ROOT, SITE, DATE, esc, inline, plain, hea
       </div>
     </section>
   </main>
-  <div class="g-sticky">${playBtn(g, "sticky", "small")}</div>${footer}
+  <div class="g-sticky">${playBtn(g, "sticky", "small")}</div>${gameFooter}
 </body>
 </html>
 `;
     fs.writeFileSync(path.join(ROOT, "games", g.slug + ".html"), html);
     urls.push({ loc: url, pr: "0.8", imgs: [{ src: abs(g, "icon") }, ...[1, 2, 3].map((n) => ({ src: abs(g, "shot" + n) }))] });
+  });
+
+  // ---------- Player guides ----------
+  guides.forEach((x) => {
+    const g = gameOf(x);
+    const url = GAMES + x.slug + ".html";
+    const faq = x.body.filter(([t]) => t === "faq").flatMap(([, v]) => v);
+    const jsonld = {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "Article", headline: x.title, description: x.description, url, mainEntityOfPage: url, image: og(g.slug), datePublished: x.date || GAMES_DATE, dateModified: GAMES_DATE, author: personRef, publisher: { "@type": "Organization", name: g.studio }, about: { "@type": "VideoGame", name: g.name, url: GAMES + g.slug + ".html" }, inLanguage: "en" },
+        { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: plain(q), acceptedAnswer: { "@type": "Answer", text: plain(a) } })) },
+        { "@type": "BreadcrumbList", itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE },
+          { "@type": "ListItem", position: 2, name: "Games", item: GAMES },
+          { "@type": "ListItem", position: 3, name: x.title, item: url },
+        ] },
+      ],
+    };
+    fs.writeFileSync(path.join(ROOT, "games", x.slug + ".html"), `${head({ title: x.seoTitle, description: x.description, keywords: x.keywords.join(", "), url, image: og(g.slug), type: "article", jsonld })}
+<body>${navG}
+  <main class="b-wrap g-page">
+    <nav class="b-crumbs mono" aria-label="Breadcrumb"><a href="../">Home</a> / <a href="./">Games</a> / <a href="${g.slug}.html">${esc(g.name)}</a> / <span>Guide</span></nav>
+    <header class="b-head">
+      <p class="b-kicker mono">PLAYER GUIDE · ${esc(g.name.toUpperCase())}</p>
+      <h1>${esc(x.title)}</h1>
+    </header>
+    <div class="b-body g-body">
+      ${renderBody(x.body)}
+      <div class="g-cta-box">
+        <p><strong>Try these tips now.</strong> ${esc(g.storeName)} is free on Google Play.</p>
+        ${playBtn(g, "guide")}
+      </div>
+    </div>
+
+    ${guideCards(guides.filter((o) => o !== x), "More guides")}
+  </main>
+  <div class="g-sticky">${playBtn(g, "guide-sticky", "small")}</div>${gameFooter}
+</body>
+</html>
+`);
+    urls.push({ loc: url, pr: "0.7", imgs: [] });
   });
 
   // ---------- /games/ index ----------
@@ -132,7 +187,7 @@ module.exports = function buildGames({ ROOT, SITE, DATE, esc, inline, plain, hea
     title: "Free Puzzle Games for Android: Block Puzzle, Match 3 & Screw Puzzle | GameFusion Studio",
     description: "Free puzzle games for Android from GameFusion Studio: Block Puzzle, Sweet Swirl Saga (match 3) and Screw Puzzle. Relaxing brain games for all ages.",
     keywords: "free puzzle games android, block puzzle, match 3 game, screw puzzle, brain games, GameFusion Studio",
-    url: GAMES, image: abs(games[0], "icon"), type: "website", jsonld: idxLd,
+    url: GAMES, image: og("games"), type: "website", jsonld: idxLd,
   })}
 <body>${navG}
   <main class="b-wrap">
@@ -152,10 +207,11 @@ module.exports = function buildGames({ ROOT, SITE, DATE, esc, inline, plain, hea
         </div>
       </article>`).join("")}
     </div>
-  </main>${footer}
+    ${guideCards(guides, "Tips and guides")}
+  </main>${gameFooter}
 </body>
 </html>
 `);
   urls.unshift({ loc: GAMES, pr: "0.8", imgs: [] });
-  return { games, urls };
+  return { games, guides, urls: urls.map((u) => ({ ...u, date: GAMES_DATE })) };
 };
